@@ -1,8 +1,8 @@
 package com.kelompok1.escoffier.ui.component;
 
+import com.kelompok1.escoffier.Bahan;
 import com.kelompok1.escoffier.ui.HomeView;
 import com.kelompok1.escoffier.ui.UiAssets;
-import com.kelompok1.escoffier.ui.data.IngredientItem;
 import javafx.animation.TranslateTransition;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
@@ -11,7 +11,6 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
-import javafx.scene.effect.DropShadow;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Background;
@@ -31,7 +30,16 @@ import java.util.function.Consumer;
 public final class AddInventoryIngredientSheet extends Pane {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd / MM / yyyy");
 
-    public AddInventoryIngredientSheet(Consumer<IngredientItem> onAdd, Runnable onClose) {
+    public AddInventoryIngredientSheet(Consumer<Bahan> onAdd, Runnable onClose) {
+        this(null, onAdd, ignored -> { }, onClose);
+    }
+
+    public AddInventoryIngredientSheet(Bahan bahanUntukDiedit, Consumer<Bahan> onSave, Runnable onClose) {
+        this(bahanUntukDiedit, onSave, ignored -> { }, onClose);
+    }
+
+    public AddInventoryIngredientSheet(Bahan bahanUntukDiedit, Consumer<Bahan> onSave,
+                                       Consumer<Bahan> onDelete, Runnable onClose) {
         setPrefSize(HomeView.WIDTH, HomeView.HEIGHT);
         setMinSize(HomeView.WIDTH, HomeView.HEIGHT);
         setMaxSize(HomeView.WIDTH, HomeView.HEIGHT);
@@ -56,7 +64,9 @@ public final class AddInventoryIngredientSheet extends Pane {
         handle.setArcWidth(4);
         handle.setArcHeight(4);
 
-        Label title = label("Add Ingredient", 22, FontWeight.BOLD, Color.web("#202020"),
+        boolean modeEdit = bahanUntukDiedit != null;
+        Label title = label(modeEdit ? "Edit Ingredient" : "Add Ingredient", 22,
+                FontWeight.BOLD, Color.web("#202020"),
                 24, 38, 300, 32);
         Label subtitle = label("Simpan bahan dan pantau kedaluwarsanya.", 12,
                 FontWeight.NORMAL, Color.web("#656565"), 24, 77, 354, 18);
@@ -79,8 +89,7 @@ public final class AddInventoryIngredientSheet extends Pane {
 
         Label categoryLabel = label("Category", 13, FontWeight.MEDIUM, Color.web("#202020"),
                 24, 214, 354, 18);
-        ComboBox<String> category = comboBox("Pilih kategori",
-                "Sayuran", "Buah", "Daging", "Seafood", "Bumbu", "Dairy", "Lainnya");
+        ComboBox<String> category = comboBox("Pilih kategori", Bahan.KATEGORI.toArray(String[]::new));
         category.setLayoutX(24);
         category.setLayoutY(242);
         category.setPrefSize(354, 48);
@@ -96,7 +105,7 @@ public final class AddInventoryIngredientSheet extends Pane {
         TextField amount = field("Contoh: 250", 24, 336, 222, 48);
         Label unitLabel = label("Unit", 13, FontWeight.MEDIUM, Color.web("#202020"),
                 258, 308, 120, 18);
-        ComboBox<String> unit = comboBox(null, "g", "ml", "tbsp", "pcs", "kg", "l", "sdt", "sdm");
+        ComboBox<String> unit = comboBox(null, Bahan.SATUAN.toArray(String[]::new));
         unit.setValue("g");
         unit.setLayoutX(258);
         unit.setLayoutY(336);
@@ -133,6 +142,16 @@ public final class AddInventoryIngredientSheet extends Pane {
         expiration.getEditor().setPromptText("DD / MM / YYYY");
         expiration.getEditor().setStyle("-fx-background-color: transparent; -fx-background-insets: 0; "
                 + "-fx-padding: 0 0 0 13; -fx-prompt-text-fill: #656565;");
+        if (modeEdit) {
+            name.setText(bahanUntukDiedit.getNamaBahan());
+            category.setValue(bahanUntukDiedit.getKategori());
+            amount.setText(Integer.toString(bahanUntukDiedit.getJumlahStok()));
+            unit.setValue(bahanUntukDiedit.getSatuan());
+            String storedDate = bahanUntukDiedit.getTanggalKedaluwarsa();
+            if (storedDate != null && !storedDate.isBlank()) {
+                expiration.setValue(LocalDate.parse(storedDate));
+            }
+        }
         ImageView calendarIcon = UiAssets.imageView("/images/fx/ingredient_sheet_calendar.png", 20, 20);
         calendarIcon.setLayoutX(343);
         calendarIcon.setLayoutY(443);
@@ -141,23 +160,34 @@ public final class AddInventoryIngredientSheet extends Pane {
         Pane quantity = quantityControl();
         quantity.setLayoutX(106);
         quantity.setLayoutY(505);
+        quantity.setVisible(!modeEdit);
 
-        Pane cancel = actionButton("Cancel", 106, 52, Color.WHITE, Color.web("#DADADA"), Color.web("#202020"));
-        cancel.setLayoutX(24);
+        Pane cancel = actionButton("Cancel", 106, 52,
+                Color.WHITE, Color.web("#DADADA"), Color.web("#202020"));
+        cancel.setLayoutX(modeEdit ? 142 : 24);
         cancel.setLayoutY(567);
-        Pane add = actionButton("Add Ingredient", 236, 52, Color.web("#CC3775"),
+        Pane add = actionButton(modeEdit ? "Save" : "Add Ingredient", modeEdit ? 106 : 236, 52,
+                Color.web("#CC3775"),
                 Color.web("#CC3775"), Color.WHITE);
-        add.setLayoutX(142);
+        add.setLayoutX(modeEdit ? 260 : 142);
         add.setLayoutY(567);
+        Pane delete = modeEdit
+                ? actionButton("Delete", 106, 52, Color.WHITE, Color.web("#D63B3B"), Color.web("#D63B3B"))
+                : null;
+        if (delete != null) {
+            delete.setLayoutX(24);
+            delete.setLayoutY(567);
+            delete.setOnMouseClicked(event -> onDelete.accept(bahanUntukDiedit));
+        }
 
         int[] amountCount = {1};
-        ImageView minus = (ImageView) quantity.getChildren().get(2);
-        ImageView plus = (ImageView) quantity.getChildren().get(3);
+        ImageView minusCircle = (ImageView) quantity.getChildren().get(0);
+        ImageView plusCircle = (ImageView) quantity.getChildren().get(1);
         Label countLabel = (Label) quantity.getChildren().get(4);
-        minus.setOnMouseClicked(event -> {
+        minusCircle.setOnMouseClicked(event -> {
             if (amountCount[0] > 1) countLabel.setText(Integer.toString(--amountCount[0]));
         });
-        plus.setOnMouseClicked(event -> countLabel.setText(Integer.toString(++amountCount[0])));
+        plusCircle.setOnMouseClicked(event -> countLabel.setText(Integer.toString(++amountCount[0])));
         cancel.setOnMouseClicked(event -> onClose.run());
         add.setOnMouseClicked(event -> {
             if (name.getText().isBlank()) {
@@ -169,15 +199,27 @@ public final class AddInventoryIngredientSheet extends Pane {
                 amount.requestFocus();
             } else {
                 String stock = multipliedAmount(amount.getText().trim(), amountCount[0]);
+                int stockValue;
+                try {
+                    stockValue = Integer.parseInt(stock);
+                } catch (NumberFormatException e) {
+                    amount.requestFocus();
+                    return;
+                }
                 String expires = expiration.getValue() == null ? "" : DATE_FORMAT.format(expiration.getValue());
-                onAdd.accept(new IngredientItem(name.getText().trim(), category.getValue(), expires,
-                        stock, unit.getValue()));
+                String storedExpiration = expires.isBlank()
+                        ? "" : LocalDate.parse(expires, DATE_FORMAT).toString();
+
+                // Add new bahan object
+                onSave.accept(new Bahan(name.getText().trim(), category.getValue(), stockValue,
+                        unit.getValue(), storedExpiration));
             }
         });
 
         sheet.getChildren().addAll(handle, title, subtitle, closeButton, nameLabel, name,
                 categoryLabel, category, categoryChevron, amountLabel, amount, unitLabel, unit,
                 unitChevron, expirationLabel, expiration, calendarIcon, quantity, cancel, add);
+        if (delete != null) sheet.getChildren().add(delete);
         getChildren().addAll(backdrop, sheet);
     }
 
@@ -185,15 +227,20 @@ public final class AddInventoryIngredientSheet extends Pane {
         Pane control = new Pane();
         control.setPrefSize(188, 36);
         ImageView minusCircle = UiAssets.imageView("/images/fx/ingredient_sheet_counter_circle.png", 36, 36);
+        minusCircle.setPickOnBounds(true);
         ImageView plusCircle = UiAssets.imageView("/images/fx/ingredient_sheet_counter_circle.png", 36, 36);
         plusCircle.setLayoutX(152);
+        plusCircle.setPickOnBounds(true);
         ImageView minus = UiAssets.imageView("/images/fx/ingredient_sheet_minus.png", 34, 34);
+        minus.setMouseTransparent(true);
         minus.setLayoutX(1);
         minus.setLayoutY(1);
         ImageView plus = UiAssets.imageView("/images/fx/ingredient_sheet_plus.png", 34, 34);
+        plus.setMouseTransparent(true);
         plus.setLayoutX(153);
         plus.setLayoutY(1);
         Label amount = label("1", 20, FontWeight.BOLD, Color.BLACK, 93, 3, 16, 30);
+        amount.setMouseTransparent(true);
         amount.setAlignment(Pos.CENTER);
         control.getChildren().addAll(minusCircle, plusCircle, minus, plus, amount);
         return control;

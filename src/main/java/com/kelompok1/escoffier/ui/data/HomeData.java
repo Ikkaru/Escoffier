@@ -3,7 +3,6 @@ package com.kelompok1.escoffier.ui.data;
 import java.util.List;
 import java.util.Objects;
 
-/** All user-provided content rendered by {@code HomeView}. */
 public record HomeData(
         String userName,
         List<ExpiringIngredient> expiringIngredients,

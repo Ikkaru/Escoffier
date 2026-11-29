@@ -10,9 +10,10 @@ import javafx.scene.layout.Pane;
 /** Two-column recipe layout that grows as recipes are added. */
 public class RecipeGrid extends Pane {
     private static final double ROW_GAP = 219.9;
-    private static final double EMPTY_SPACE_AFTER_LAST_ROW = 210.016;
+    private static final double BOTTOM_SPACE = 100;
 
-    private final double contentHeight;
+    private double contentHeight;
+    private final Consumer<RecipeItem> onSelect;
 
     public RecipeGrid(List<RecipeItem> recipes) {
         this(recipes, 29, 556);
@@ -26,13 +27,20 @@ public class RecipeGrid extends Pane {
         setLayoutX(x);
         setLayoutY(y);
         setPrefWidth(343.435);
+        this.onSelect = onSelect;
+        setRecipes(recipes);
+    }
 
+    public void setRecipes(List<RecipeItem> recipes) {
+        getChildren().clear();
         int rowCount = (recipes.size() + 1) / 2;
         double lastRowOffset = rowCount == 0 ? 0 : rowOffset(rowCount - 1);
         contentHeight = rowCount == 0
                 ? 86
-                : Math.max(1069.014, lastRowOffset + RecipeCard.HEIGHT + EMPTY_SPACE_AFTER_LAST_ROW);
+                : lastRowOffset + RecipeCard.HEIGHT + BOTTOM_SPACE;
         setPrefHeight(contentHeight);
+        setMinHeight(contentHeight);
+        setMaxHeight(contentHeight);
 
         if (recipes.isEmpty()) {
             EmptyState emptyState = new EmptyState(EmptyState.Type.RECIPE);

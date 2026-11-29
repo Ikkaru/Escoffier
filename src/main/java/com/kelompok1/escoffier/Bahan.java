@@ -1,6 +1,17 @@
 package com.kelompok1.escoffier;
 
-public class Bahan {
+import java.util.List;
+
+public class Bahan implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
+
+    // List Category of Ingredient
+    public static final List<String> KATEGORI = List.of(
+            "Sayuran", "Buah", "Daging", "Seafood", "Bumbu", "Dairy", "Lainnya");
+    // Konstanta Satuan
+    public static final List<String> SATUAN = List.of(
+            "g", "ml", "sium", "pcs", "kg", "l", "sdt", "sdm");
+
     // Attributes
     private String namaBahan;
     private String kategori;

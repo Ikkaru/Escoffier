@@ -6,37 +6,55 @@ import com.kelompok1.escoffier.ui.component.BottomNavigationBar;
 import com.kelompok1.escoffier.ui.component.ExpiringIngredientsCard;
 import com.kelompok1.escoffier.ui.component.IngredientGrid;
 import com.kelompok1.escoffier.ui.component.SearchBar;
+import com.kelompok1.escoffier.Bahan;
+import com.kelompok1.escoffier.PengelolaPersediaan;
 import com.kelompok1.escoffier.ui.data.HomeData;
-import com.kelompok1.escoffier.ui.data.IngredientItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
 import javafx.scene.control.Label;
+import javafx.scene.control.Alert;
 import javafx.scene.text.FontWeight;
 import java.util.List;
-import java.util.ArrayList;
 import java.util.function.Consumer;
+import java.util.function.BiConsumer;
+import java.util.Locale;
 
 /** Composition root for the Ingredient inventory screen. */
 public final class IngredientView extends Pane {
     private static final double INGREDIENT_LIST_TOP = 417;
     private static final double LIST_BOTTOM_SPACE = 190;
     private final SearchBar searchBar;
-    private final List<IngredientItem> ingredients;
+    private final PengelolaPersediaan inventory;
     private final IngredientGrid ingredientGrid;
-    private final Consumer<IngredientItem> onIngredientAdded;
+    private final Consumer<Bahan> onIngredientAdded;
+    private final BiConsumer<Bahan, Bahan> onIngredientUpdated;
+    private final Consumer<Bahan> onIngredientDeleted;
     private Pane content;
     private String currentQuery = "";
 
     public IngredientView(HomeData data, Consumer<String> onNavigate) {
-        this(data, List.of(), onNavigate, item -> { });
+        this(data, new PengelolaPersediaan(), onNavigate, item -> { });
     }
 
-    public IngredientView(HomeData data, List<IngredientItem> ingredients,
-                          Consumer<String> onNavigate, Consumer<IngredientItem> onIngredientAdded) {
-        this.ingredients = new ArrayList<>(ingredients);
+    public IngredientView(HomeData data, PengelolaPersediaan inventory,
+                          Consumer<String> onNavigate, Consumer<Bahan> onIngredientAdded) {
+        this(data, inventory, onNavigate, onIngredientAdded, (oldItem, newItem) -> { }, ignored -> { });
+    }
+
+    public IngredientView(HomeData data, PengelolaPersediaan inventory, Consumer<String> onNavigate,
+                          Consumer<Bahan> onIngredientAdded, BiConsumer<Bahan, Bahan> onIngredientUpdated) {
+        this(data, inventory, onNavigate, onIngredientAdded, onIngredientUpdated, ignored -> { });
+    }
+
+    public IngredientView(HomeData data, PengelolaPersediaan inventory, Consumer<String> onNavigate,
+                          Consumer<Bahan> onIngredientAdded, BiConsumer<Bahan, Bahan> onIngredientUpdated,
+                          Consumer<Bahan> onIngredientDeleted) {
+        this.inventory = inventory;
         this.onIngredientAdded = onIngredientAdded;
+        this.onIngredientUpdated = onIngredientUpdated;
+        this.onIngredientDeleted = onIngredientDeleted;
         setPrefSize(HomeView.WIDTH, HomeView.HEIGHT);
         setMinSize(HomeView.WIDTH, HomeView.HEIGHT);
         setMaxSize(HomeView.WIDTH, HomeView.HEIGHT);
@@ -65,13 +83,13 @@ public final class IngredientView extends Pane {
         expiringCard.setLayoutX(33);
         expiringCard.setLayoutY(252);
 
-        ingredientGrid = new IngredientGrid(this.ingredients);
+        ingredientGrid = new IngredientGrid(inventory.tampilkanSemuaBahan(), this::showEditIngredientDialog);
         ingredientGrid.setLayoutX(30);
         ingredientGrid.setLayoutY(INGREDIENT_LIST_TOP);
         content.getChildren().addAll(icon, title, searchBar, expiringCard, ingredientGrid);
 
         searchBar.getTextField().textProperty().addListener((observable, oldValue, newValue) -> {
-            currentQuery = newValue == null ? "" : newValue.trim().toLowerCase();
+            currentQuery = newValue == null ? "" : newValue.trim().toLowerCase(Locale.ROOT);
             refreshIngredientList();
         });
 
@@ -103,19 +121,61 @@ public final class IngredientView extends Pane {
     }
 
     private void refreshIngredientList() {
+        List<Bahan> ingredients = inventory.tampilkanSemuaBahan();
+        String query = currentQuery.toLowerCase(Locale.ROOT);
         ingredientGrid.setItems(ingredients.stream()
-                .filter(item -> item.name().toLowerCase().contains(currentQuery)
-                        || item.category().toLowerCase().contains(currentQuery))
+                .filter(item -> currentQuery.isBlank()
+                        || contains(item.getNamaBahan(), query)
+                        || contains(item.getKategori(), query)
+                        || contains(item.getSatuan(), query)
+                        || contains(item.getTanggalKedaluwarsa(), query))
                 .toList());
         resizeContent(content, ingredientGrid.getPrefHeight());
     }
 
+    private boolean contains(String value, String query) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(query);
+    }
+
     private void showAddIngredientDialog() {
+        showIngredientDialog(null);
+    }
+
+    private void showEditIngredientDialog(Bahan bahan) {
+        showIngredientDialog(bahan);
+    }
+
+    private void showIngredientDialog(Bahan bahanUntukDiedit) {
         AddInventoryIngredientSheet[] sheetRef = new AddInventoryIngredientSheet[1];
         Runnable close = () -> getChildren().remove(sheetRef[0]);
-        sheetRef[0] = new AddInventoryIngredientSheet(item -> {
-            ingredients.add(item);
-            onIngredientAdded.accept(item);
+        sheetRef[0] = new AddInventoryIngredientSheet(bahanUntukDiedit, item -> {
+            try {
+                if (bahanUntukDiedit == null) {
+                    onIngredientAdded.accept(item);
+                } else {
+                    onIngredientUpdated.accept(bahanUntukDiedit, item);
+                }
+            } catch (RuntimeException e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Gagal menyimpan bahan");
+                alert.setHeaderText(null);
+                alert.setContentText(e.getMessage());
+                alert.showAndWait();
+                return;
+            }
+            refreshIngredientList();
+            close.run();
+        }, deleted -> {
+            try {
+                onIngredientDeleted.accept(deleted);
+            } catch (RuntimeException e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Gagal menghapus bahan");
+                alert.setHeaderText(null);
+                alert.setContentText(e.getMessage());
+                alert.showAndWait();
+                return;
+            }
             refreshIngredientList();
             close.run();
         }, close);
@@ -123,7 +183,7 @@ public final class IngredientView extends Pane {
     }
 
     private double ingredientGridHeight() {
-        int rows = (ingredients.size() + 1) / 2;
+        int rows = (inventory.getJumlahBahan() + 1) / 2;
         return rows == 0 ? 0 : 64.906 + (rows - 1) * 75.419;
     }
 

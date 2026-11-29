@@ -9,6 +9,7 @@ public record ExpiringIngredient(String name, int daysRemaining) {
     }
 
     public String displayDaysRemaining() {
-        return daysRemaining + " Days";
+        if (daysRemaining == 0) return "Hari ini";
+        return daysRemaining + " hari";
     }
 }

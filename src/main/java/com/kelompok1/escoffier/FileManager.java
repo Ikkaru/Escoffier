@@ -12,16 +12,18 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 public class FileManager {
 
     private final Path lokasiFile;
 
     public FileManager() {
-        this(Paths.get("data", "data_aplikasi.dat"));
+        this(Paths.get(".", "data", "data_aplikasi.dat"));
     }
 
     public FileManager(Path lokasiFile) {
@@ -124,6 +126,40 @@ public class FileManager {
     // Memeriksa keberadaan file penyimpanan.
     public boolean dataTersedia() {
         return Files.exists(lokasiFile);
+    }
+
+    /** Copies a selected recipe image into the application's data/images folder. */
+    public synchronized String salinGambarResep(String pathGambar) throws IOException {
+        if (pathGambar == null || pathGambar.isBlank() || !pathGambar.startsWith("file:")) {
+            return pathGambar;
+        }
+
+        Path sumber = Path.of(URI.create(pathGambar)).toAbsolutePath().normalize();
+        if (!Files.isRegularFile(sumber)) {
+            throw new IOException("File gambar resep tidak ditemukan: " + sumber);
+        }
+
+        Path direktoriGambar = lokasiFile.toAbsolutePath().normalize().getParent()
+                .resolve("images").normalize();
+        Files.createDirectories(direktoriGambar);
+        if (sumber.startsWith(direktoriGambar)) {
+            return sumber.toUri().toString();
+        }
+
+        String namaFile = sumber.getFileName().toString();
+        int titikEkstensi = namaFile.lastIndexOf('.');
+        String ekstensi = titikEkstensi >= 0 ? namaFile.substring(titikEkstensi) : "";
+        Path salinan = direktoriGambar.resolve(UUID.randomUUID() + ekstensi);
+        Files.copy(sumber, salinan);
+        return salinan.toUri().toString();
+    }
+
+    public synchronized void hapusSalinanGambarResep(String pathGambar) throws IOException {
+        if (pathGambar == null || !pathGambar.startsWith("file:")) return;
+        Path file = Path.of(URI.create(pathGambar)).toAbsolutePath().normalize();
+        Path direktoriGambar = lokasiFile.toAbsolutePath().normalize().getParent()
+                .resolve("images").normalize();
+        if (file.startsWith(direktoriGambar)) Files.deleteIfExists(file);
     }
 
     // Menghapus file penyimpanan.

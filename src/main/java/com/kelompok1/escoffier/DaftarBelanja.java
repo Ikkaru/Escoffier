@@ -1,12 +1,17 @@
 package com.kelompok1.escoffier;
 import java.util.ArrayList;
 
-public class DaftarBelanja {
+public class DaftarBelanja implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
 
     private ArrayList<Bahan> daftarBelanja;
 
     public DaftarBelanja() {
         daftarBelanja = new ArrayList<>();
+    }
+
+    public ArrayList<Bahan> getDaftarBelanja() {
+        return new ArrayList<>(daftarBelanja);
     }
 
     public void tambahBahan(Bahan bahan) {

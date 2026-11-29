@@ -35,6 +35,18 @@ public class PengelolaResep {
         return daftarResep.remove(resep);
     }
 
+    public boolean perbaruiResep(Resep resepLama, Resep resepBaru) {
+        if (resepLama == null || resepBaru == null) {
+            throw new IllegalArgumentException("Resep lama dan resep baru tidak boleh null.");
+        }
+        int index = daftarResep.indexOf(resepLama);
+        if (index < 0) return false;
+        Resep duplikat = cariResep(resepBaru.getNamaResep());
+        if (duplikat != null && duplikat != resepLama) return false;
+        daftarResep.set(index, resepBaru);
+        return true;
+    }
+
     // Mencari resep berdasarkan nama.
     public Resep cariResep(String nama) {
         if (nama == null || nama.trim().isEmpty()) {

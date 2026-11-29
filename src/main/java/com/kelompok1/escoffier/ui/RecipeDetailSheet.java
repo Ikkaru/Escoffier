@@ -2,7 +2,9 @@ package com.kelompok1.escoffier.ui;
 
 import com.kelompok1.escoffier.ui.data.RecipeItem;
 import com.kelompok1.escoffier.ui.data.RecipeIngredient;
+import com.kelompok1.escoffier.ui.data.RecipeProcedure;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.DropShadow;
@@ -15,10 +17,13 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import javafx.animation.TranslateTransition;
 import javafx.util.Duration;
+import java.util.function.Consumer;
 
 /** Scrollable recipe detail sheet shown on top of the recipe list. */
 final class RecipeDetailSheet extends Pane {
-    RecipeDetailSheet(RecipeItem recipe, Runnable onDismiss) {
+    RecipeDetailSheet(RecipeItem recipe, Runnable onDismiss,
+                      Consumer<RecipeItem> onEdit, Consumer<RecipeItem> onDelete,
+                      Consumer<RecipeItem> onCook) {
         setPrefSize(HomeView.WIDTH, HomeView.HEIGHT);
         setPickOnBounds(false);
 
@@ -42,7 +47,7 @@ final class RecipeDetailSheet extends Pane {
         sheetBody.setLayoutY(48);
         installDismissDrag(sheet, onDismiss);
         Pane content = new Pane();
-        content.setPrefSize(402, detailContentHeight(recipe));
+        content.setPrefSize(402, 600);
         Rectangle photo = new Rectangle(348, 228, Color.web("#D9D9D9"));
         photo.setLayoutX(27);
         photo.setLayoutY(8);
@@ -60,14 +65,12 @@ final class RecipeDetailSheet extends Pane {
             content.getChildren().add(image);
         }
 
-        Label title = UiAssets.label(recipe.title(), 24, FontWeight.EXTRA_BOLD, Color.BLACK);
-        title.setLayoutX(43);
-        title.setLayoutY(260);
-        title.setPrefWidth(225);
+        String titleText = recipe.title().isBlank() ? "Tanpa judul" : recipe.title();
+        Text title = contentText(titleText, 24, FontWeight.EXTRA_BOLD, Color.BLACK, 43, 260, 225);
         content.getChildren().add(title);
-        Label category = UiAssets.label(recipe.category(), 16, FontWeight.MEDIUM, Color.BLACK);
-        category.setLayoutX(43);
-        category.setLayoutY(296);
+        String categoryText = recipe.category().isBlank() ? "Tanpa kategori" : recipe.category();
+        double categoryY = Math.max(296, 260 + title.getLayoutBounds().getHeight() + 8);
+        Text category = contentText(categoryText, 16, FontWeight.MEDIUM, Color.BLACK, 43, categoryY, 0);
         content.getChildren().add(category);
 
         Pane edit = new Pane();
@@ -86,35 +89,71 @@ final class RecipeDetailSheet extends Pane {
         editLabel.setLayoutY(23);
         edit.getChildren().addAll(editCircle, pen, editLabel);
         edit.setStyle("-fx-cursor: hand;");
+        edit.setOnMouseClicked(event -> {
+            event.consume();
+            onEdit.accept(recipe);
+        });
         content.getChildren().add(edit);
+        Text delete = contentText("Delete", 13, FontWeight.MEDIUM, Color.web("#C62828"), 288, 310, 0);
+        delete.setStyle("-fx-cursor: hand;");
+        delete.setOnMouseClicked(event -> onDelete.accept(recipe));
+        content.getChildren().add(delete);
 
-        Label descriptionHeading = UiAssets.label("Description", 14, FontWeight.NORMAL, Color.BLACK);
-        descriptionHeading.setLayoutX(43);
-        descriptionHeading.setLayoutY(338);
-        Label description = UiAssets.label(recipe.description(), 14, FontWeight.LIGHT, Color.BLACK);
-        description.setWrapText(true);
-        description.setLayoutX(43);
-        description.setLayoutY(363);
-        description.setPrefSize(321, 90);
-        description.setAlignment(Pos.TOP_LEFT);
+        double descriptionHeadingY = Math.max(338, categoryY + category.getLayoutBounds().getHeight() + 20);
+        Text descriptionHeading = contentText("Description", 14, FontWeight.NORMAL, Color.BLACK,
+                43, descriptionHeadingY, 0);
+        String descriptionText = recipe.description().isBlank() ? "Belum ada deskripsi" : recipe.description();
+        double descriptionY = descriptionHeadingY + 25;
+        Text description = contentText(descriptionText, 14, FontWeight.LIGHT, Color.BLACK,
+                43, descriptionY, 321);
 
-        Label ingredientHeading = UiAssets.label("Ingredient", 14, FontWeight.NORMAL, Color.BLACK);
-        ingredientHeading.setLayoutX(43);
-        ingredientHeading.setLayoutY(463);
+        double ingredientHeadingY = Math.max(463,
+                descriptionY + description.getLayoutBounds().getHeight() + 12);
+        Text ingredientHeading = contentText("Ingredient", 14, FontWeight.NORMAL, Color.BLACK,
+                43, ingredientHeadingY, 0);
         content.getChildren().addAll(descriptionHeading, description, ingredientHeading);
+        double ingredientY = ingredientHeadingY + 25;
         for (int index = 0; index < recipe.ingredients().size(); index++) {
             RecipeIngredient ingredient = recipe.ingredients().get(index);
-            Label name = UiAssets.label("\u2022  " + ingredient.name(), 14, FontWeight.LIGHT, Color.BLACK);
-            name.setLayoutX(43);
-            name.setLayoutY(488 + index * 22);
-            Label amount = UiAssets.label((ingredient.amount() + " " + ingredient.unit()).trim(),
-                    14, FontWeight.LIGHT, Color.BLACK);
-            amount.setLayoutX(192);
-            amount.setLayoutY(488 + index * 22);
-            amount.setPrefWidth(60);
-            amount.setAlignment(Pos.CENTER_LEFT);
+            Text name = contentText("\u2022  " + ingredient.name(), 14, FontWeight.LIGHT, Color.BLACK,
+                    43, ingredientY, 145);
+            Text amount = contentText((ingredient.amount() + " " + ingredient.unit()).trim(),
+                    14, FontWeight.LIGHT, Color.BLACK, 192, ingredientY, 60);
             content.getChildren().addAll(name, amount);
+            ingredientY += Math.max(22, Math.max(name.getLayoutBounds().getHeight(),
+                    amount.getLayoutBounds().getHeight()) + 5);
         }
+        if (recipe.ingredients().isEmpty()) {
+            Text emptyIngredients = contentText("Belum ada ingredient", 13, FontWeight.LIGHT,
+                    Color.GRAY, 43, ingredientY, 0);
+            content.getChildren().add(emptyIngredients);
+            ingredientY += 22;
+        }
+        double procedureHeadingY = ingredientY + 18;
+        Text procedureHeading = contentText("Procedure", 14, FontWeight.NORMAL, Color.BLACK,
+                43, procedureHeadingY, 0);
+        content.getChildren().add(procedureHeading);
+        double procedureY = procedureHeadingY + 25;
+        if (recipe.procedures().isEmpty()) {
+            Text emptyProcedures = contentText("Belum ada procedure", 13, FontWeight.LIGHT,
+                    Color.GRAY, 43, procedureY, 0);
+            content.getChildren().add(emptyProcedures);
+            procedureY += emptyProcedures.getLayoutBounds().getHeight() + 12;
+        }
+        for (int index = 0; index < recipe.procedures().size(); index++) {
+            RecipeProcedure procedure = recipe.procedures().get(index);
+            Text procedureTitle = contentText((index + 1) + ". " + procedure.title(),
+                    13, FontWeight.MEDIUM, Color.BLACK, 43, procedureY, 321);
+            double stepsY = procedureY + Math.max(18, procedureTitle.getLayoutBounds().getHeight()) + 4;
+            Text steps = contentText(procedure.steps(), 12, FontWeight.LIGHT,
+                    Color.BLACK, 58, stepsY, 306);
+            content.getChildren().addAll(procedureTitle, steps);
+            procedureY = stepsY + Math.max(18, steps.getLayoutBounds().getHeight()) + 12;
+        }
+        double contentHeight = Math.max(570, procedureY + 24);
+        content.setPrefSize(402, contentHeight);
+        content.setMinSize(402, contentHeight);
+        content.setMaxSize(402, contentHeight);
 
         ScrollPane scroll = new ScrollPane(content);
         scroll.setLayoutY(44);
@@ -126,6 +165,8 @@ final class RecipeDetailSheet extends Pane {
         ImageView dragHandle = UiAssets.imageView("/images/fx/recipe_drag_handle.png", 402, 44);
         dragHandle.setMouseTransparent(true);
         sheet.getChildren().addAll(roundedTop, sheetBody, scroll, dragHandle);
+        scroll.toFront();
+        dragHandle.toFront();
 
         Rectangle cook = new Rectangle(348, 57, Color.web("#CC3775"));
         cook.setLayoutX(27);
@@ -139,12 +180,24 @@ final class RecipeDetailSheet extends Pane {
         cookLabel.setPrefSize(348, 30);
         cookLabel.setMouseTransparent(true);
         getChildren().addAll(outsideArea, sheet, cook, cookLabel);
-        cook.setOnMouseClicked(event -> onDismiss.run());
+        cook.setOnMouseClicked(event -> {
+            event.consume();
+            onDismiss.run();
+            onCook.accept(recipe);
+        });
         cookLabel.setStyle("-fx-cursor: hand;");
     }
 
-    private double detailContentHeight(RecipeItem recipe) {
-        return Math.max(500, 500 + recipe.ingredients().size() * 22);
+    private Text contentText(String value, double size, FontWeight weight, Color color,
+                             double x, double y, double wrappingWidth) {
+        Text text = new Text(value);
+        text.setFont(UiAssets.font(size, weight));
+        text.setFill(color);
+        text.setTextOrigin(VPos.TOP);
+        text.setLayoutX(x);
+        text.setLayoutY(y);
+        if (wrappingWidth > 0) text.setWrappingWidth(wrappingWidth);
+        return text;
     }
 
     private void installDismissDrag(Pane sheet, Runnable onDismiss) {

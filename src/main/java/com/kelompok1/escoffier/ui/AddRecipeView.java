@@ -7,6 +7,7 @@ import com.kelompok1.escoffier.ui.data.RecipeProcedure;
 import javafx.geometry.Pos;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
+import javafx.scene.control.Alert;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -18,6 +19,7 @@ import javafx.scene.layout.CornerRadii;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import java.io.File;
@@ -28,7 +30,8 @@ import java.util.function.Consumer;
 /** Figma Add New Recipe screen, with editable fields and repeatable ingredient/procedure rows. */
 public final class AddRecipeView extends Pane {
     private final Pane content = new Pane();
-    private final TextField recipeName = field("Recipe name", 41, 248, 324, 38);
+    private final TextField recipeName = field("Recipe name", 41, 248, 200, 38);
+    private final TextField recipeCategory = field("Category", 253, 248, 112, 38);
     private final TextArea description = new TextArea();
     private final Pane ingredientRows = new Pane();
     private final Pane procedureRows = new Pane();
@@ -45,10 +48,17 @@ public final class AddRecipeView extends Pane {
     private String imagePath;
     private final Consumer<RecipeItem> onSave;
     private final Consumer<String> onNavigate;
+    private final RecipeItem recipeUntukDiedit;
 
     public AddRecipeView(Consumer<String> onNavigate, Consumer<RecipeItem> onSave) {
+        this(onNavigate, null, onSave);
+    }
+
+    public AddRecipeView(Consumer<String> onNavigate, RecipeItem recipeUntukDiedit,
+                         Consumer<RecipeItem> onSave) {
         this.onNavigate = onNavigate;
         this.onSave = onSave;
+        this.recipeUntukDiedit = recipeUntukDiedit;
         setPrefSize(HomeView.WIDTH, HomeView.HEIGHT);
         setMinSize(HomeView.WIDTH, HomeView.HEIGHT);
         setMaxSize(HomeView.WIDTH, HomeView.HEIGHT);
@@ -59,6 +69,7 @@ public final class AddRecipeView extends Pane {
                 UiAssets.image("/images/fx/hero_mask.png"), 598, 290, 0xFFFBBE6B));
         hero.setLayoutX(-98);
         hero.setLayoutY(-30);
+        hero.setMouseTransparent(true);
         content.getChildren().add(hero);
 
         ImageView icon = UiAssets.imageView("/images/fx/recipe_header_icon.png", 42.8869, 49.7619);
@@ -68,12 +79,14 @@ public final class AddRecipeView extends Pane {
         title.setLayoutX(36);
         title.setLayoutY(106);
         title.setPrefSize(339, 48);
-        Label subtitle = UiAssets.label("Add New Recipe", 24, FontWeight.MEDIUM, Color.BLACK);
+        Label subtitle = UiAssets.label(recipeUntukDiedit == null ? "Add New Recipe" : "Edit Recipe",
+                24, FontWeight.MEDIUM, Color.BLACK);
         subtitle.setLayoutX(36);
         subtitle.setLayoutY(147);
         content.getChildren().addAll(icon, title, subtitle);
 
         content.getChildren().addAll(sectionLabel("Recipe Name", 41, 218), recipeName,
+                sectionLabel("Category", 253, 218), recipeCategory,
                 sectionLabel("Food Image", 41, 303));
         Pane upload = new Pane();
         upload.setLayoutX(36);
@@ -86,14 +99,17 @@ public final class AddRecipeView extends Pane {
         uploadBorder.getStrokeDashArray().setAll(7.5, 5.5);
         uploadBorder.setArcWidth(56.836);
         uploadBorder.setArcHeight(56.836);
+        uploadBorder.setMouseTransparent(true);
         ImageView uploadIcon = UiAssets.imageView("/images/fx/upload_image.png", 46.508, 46.508);
         uploadIcon.setLayoutX(141.25);
         uploadIcon.setLayoutY(39.62);
+        uploadIcon.setMouseTransparent(true);
         uploadText = UiAssets.label("Upload an Image", 12.919, FontWeight.MEDIUM, Color.BLACK);
         uploadText.setLayoutX(95);
         uploadText.setLayoutY(88.71);
         uploadText.setPrefWidth(140);
         uploadText.setAlignment(Pos.CENTER);
+        uploadText.setMouseTransparent(true);
         Pane select = actionButton("Select File", 114.547, 29.283, Color.web("#54AFBA"), 12.919);
         select.setLayoutX(107.66);
         select.setLayoutY(112.82);
@@ -122,11 +138,35 @@ public final class AddRecipeView extends Pane {
         description.setStyle("-fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #E2E2E2; "
                 + "-fx-border-radius: 10; -fx-padding: 10 13 10 13; -fx-text-fill: black; "
                 + "-fx-prompt-text-fill: rgba(0,0,0,0.28);");
-        submitAction = actionButton("Add This Recipe", 324, 55, Color.web("#CC3775"), 20);
+        submitAction = actionButton(recipeUntukDiedit == null ? "Add This Recipe" : "Save Changes",
+                324, 55, Color.web("#CC3775"), 20);
         submitAction.setLayoutX(39);
         submitAction.setLayoutY(1149);
         content.getChildren().addAll(descriptionHeading, description, submitAction);
         submitAction.setOnMouseClicked(event -> save());
+        if (recipeUntukDiedit != null) {
+            recipeName.setText(recipeUntukDiedit.title());
+            recipeCategory.setText(recipeUntukDiedit.category());
+            description.setText(recipeUntukDiedit.description());
+            imagePath = recipeUntukDiedit.imageResource();
+            if (imagePath != null && !imagePath.isBlank()) {
+                uploadText.setText("Image selected");
+                uploadBorder.setStroke(Color.web("#54AFBA"));
+            }
+            for (RecipeIngredient ingredient : recipeUntukDiedit.ingredients()) {
+                addIngredient(ingredient.name(), ingredient.amount(), ingredient.unit());
+            }
+            for (RecipeProcedure procedure : recipeUntukDiedit.procedures()) {
+                addProcedure(procedure.title(), procedure.steps());
+            }
+        }
+        recipeName.setDisable(false);
+        recipeName.setMouseTransparent(false);
+        recipeCategory.setDisable(false);
+        recipeCategory.setMouseTransparent(false);
+        recipeName.toFront();
+        recipeCategory.toFront();
+        upload.toFront();
         updateSectionPositions();
 
         ScrollPane scroll = new ScrollPane(content);
@@ -335,7 +375,11 @@ public final class AddRecipeView extends Pane {
         amountField.setAlignment(Pos.CENTER_RIGHT);
         amountField.setStyle("-fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent; -fx-padding: 0;");
         unitField.setFont(UiAssets.font(15, FontWeight.MEDIUM));
+        unitField.setAlignment(Pos.CENTER_RIGHT);
         unitField.setStyle("-fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent; -fx-padding: 0 0 0 3;");
+        unitField.textProperty().addListener((observable, oldValue, newValue) ->
+                positionAmountAndUnit(amountField, unitField, y));
+        positionAmountAndUnit(amountField, unitField, y);
         Label bullet = UiAssets.label("•", 15, FontWeight.MEDIUM, Color.BLACK);
         bullet.setLayoutX(53);
         bullet.setLayoutY(y);
@@ -343,6 +387,21 @@ public final class AddRecipeView extends Pane {
         ingredientRows.getChildren().add(bullet);
         ingredients.add(new TextField[]{nameField, amountField, unitField});
         updateSectionPositions();
+    }
+
+    private void positionAmountAndUnit(TextField amountField, TextField unitField, double y) {
+        double unitWidth = 58;
+        if (unitField.getText() != null && !unitField.getText().isBlank()) {
+            Text measurement = new Text(unitField.getText());
+            measurement.setFont(UiAssets.font(15, FontWeight.MEDIUM));
+            unitWidth = Math.min(58, Math.max(16, measurement.getLayoutBounds().getWidth() + 4));
+        }
+        double unitX = 336 - unitWidth;
+        unitField.setPrefWidth(unitWidth);
+        unitField.setLayoutX(unitX);
+        unitField.setLayoutY(y);
+        amountField.setLayoutX(unitX - 56);
+        amountField.setLayoutY(y);
     }
 
     private void addProcedure(String title, String steps) {
@@ -387,7 +446,7 @@ public final class AddRecipeView extends Pane {
         description.setLayoutY(descriptionTop + 30);
         double submitY = descriptionTop + 184;
         submitAction.setLayoutY(submitY);
-        content.setPrefHeight(Math.max(HomeView.HEIGHT, submitY + 79));
+        content.setPrefHeight(Math.max(HomeView.HEIGHT, submitY + 180));
         content.setMinHeight(content.getPrefHeight());
     }
 
@@ -422,7 +481,17 @@ public final class AddRecipeView extends Pane {
             String steps = procedures.get(index).getText().trim();
             if (!title.isBlank() || !steps.isBlank()) recipeProcedures.add(new RecipeProcedure(title, steps));
         }
-        onSave.accept(new RecipeItem(recipeName.getText().trim(), description.getText().trim(), imagePath,
-                "", "", recipeIngredients, recipeProcedures));
+        try {
+            String status = recipeUntukDiedit == null ? "" : recipeUntukDiedit.status();
+            String category = recipeCategory.getText().trim();
+            onSave.accept(new RecipeItem(recipeName.getText().trim(), description.getText().trim(), imagePath,
+                    status, category, recipeIngredients, recipeProcedures));
+        } catch (RuntimeException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Gagal menyimpan resep");
+            alert.setHeaderText(null);
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
     }
 }

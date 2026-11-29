@@ -1,19 +1,26 @@
 package com.kelompok1.escoffier.ui.component;
 
-import com.kelompok1.escoffier.ui.data.IngredientItem;
+import com.kelompok1.escoffier.Bahan;
 import javafx.scene.layout.Pane;
 import java.util.List;
+import java.util.function.Consumer;
 
 /** Two-column inventory card grid with the spacing used by the Ingredient frame. */
 public final class IngredientGrid extends Pane {
     private static final double COLUMN_GAP = 9.599;
     private static final double ROW_GAP = 10.513;
+    private final Consumer<Bahan> onIngredientSelected;
 
-    public IngredientGrid(List<IngredientItem> items) {
+    public IngredientGrid(List<Bahan> items) {
+        this(items, ignored -> { });
+    }
+
+    public IngredientGrid(List<Bahan> items, Consumer<Bahan> onIngredientSelected) {
+        this.onIngredientSelected = onIngredientSelected;
         setItems(items);
     }
 
-    public void setItems(List<IngredientItem> items) {
+    public void setItems(List<Bahan> items) {
         getChildren().clear();
         int rowCount = (items.size() + 1) / 2;
         double contentHeight = rowCount == 0 ? 86
@@ -26,7 +33,7 @@ public final class IngredientGrid extends Pane {
             return;
         }
         for (int index = 0; index < items.size(); index++) {
-            IngredientCard card = new IngredientCard(items.get(index));
+            IngredientCard card = new IngredientCard(items.get(index), onIngredientSelected);
             card.setLayoutX(index % 2 == 0 ? 0 : IngredientCard.WIDTH + COLUMN_GAP);
             card.setLayoutY((index / 2) * (IngredientCard.HEIGHT + ROW_GAP));
             getChildren().add(card);
