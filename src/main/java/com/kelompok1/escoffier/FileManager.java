@@ -1,4 +1,4 @@
-package com.kelompok1;
+package com.kelompok1.escoffier;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;

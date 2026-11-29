@@ -1,8 +1,12 @@
-package com.kelompok1;
+package com.kelompok1.escoffier;
+
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+import com.kelompok1.escoffier.Bahan;
 
 public class PengelolaPersediaan {
 
@@ -91,9 +95,19 @@ public class PengelolaPersediaan {
         ArrayList<Bahan> hasil = new ArrayList<>();
 
         for (Bahan bahan : daftarBahan) {
-            LocalDate tanggal = bahan.getTanggalKedaluwarsa();
+            String tanggalTeks = bahan.getTanggalKedaluwarsa();
+            if (tanggalTeks == null || tanggalTeks.trim().isEmpty()) {
+                continue;
+            }
 
-            if (tanggal != null && !tanggal.isAfter(batasTanggal)) {
+            LocalDate tanggal;
+            try {
+                tanggal = LocalDate.parse(tanggalTeks.trim());
+            } catch (DateTimeParseException e) {
+                continue;
+            }
+
+            if (!tanggal.isAfter(batasTanggal)) {
                 hasil.add(bahan);
             }
         }

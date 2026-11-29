@@ -1,4 +1,4 @@
-package com.kelompok1;
+package com.kelompok1.escoffier;
 import java.util.ArrayList;
 
 public class DaftarBelanja {
@@ -42,13 +42,5 @@ public class DaftarBelanja {
 
         bahan.tambahStok(jumlahDibeli);
         daftarBelanja.remove(bahan);
-    }
-
-    public void tampilkanDaftarBelanja() {
-        System.out.println("Daftar Belanja:");
-
-        for (Bahan bahan : daftarBelanja) {
-            System.out.println(bahan.getNamaBahan());
-        }
     }
 }

@@ -1,0 +1,13 @@
+.root {
+    -fx-background-color: #ffffff;
+}
+
+/* Warna aksen oranye Escoffier. */
+.oranye {
+    -fx-text-fill: #df7c2e;
+}
+
+/* Garis pemisah halus. */
+.pemisah {
+    -fx-background-color: #e0e0e0;
+}

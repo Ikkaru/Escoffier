@@ -1,11 +1,14 @@
-package com.kelompok1;
+package com.kelompok1.escoffier;
+
 public class Bahan {
+    // Attributes
     private String namaBahan;
     private String kategori;
     private int jumlahStok;
     private String satuan;
     private String tanggalKedaluwarsa;
 
+    // Constuctor
     public Bahan(String namaBahan, String kategori, int jumlahStok, String satuan, String tanggalKedaluwarsa) {
         this.namaBahan = namaBahan;
         this.kategori = kategori;
@@ -14,6 +17,7 @@ public class Bahan {
         this.tanggalKedaluwarsa = tanggalKedaluwarsa;
     }
 
+    // Getters and Setters
     public String getNamaBahan() {
         return namaBahan;
     }
@@ -24,6 +28,22 @@ public class Bahan {
 
     public int getJumlahStok() {
         return jumlahStok;
+    }
+
+    public String getKategori() {
+        return kategori;
+    }
+
+    public void setKategori(String kategori) {
+        this.kategori = kategori;
+    }
+
+    public String getTanggalKedaluwarsa() {
+        return tanggalKedaluwarsa;
+    }
+
+    public void setTanggalKedaluwarsa(String tanggalKedaluwarsa) {
+        this.tanggalKedaluwarsa = tanggalKedaluwarsa;
     }
 
     public void setJumlahStok(int jumlahStok) {
