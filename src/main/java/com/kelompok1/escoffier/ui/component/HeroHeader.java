@@ -44,6 +44,21 @@ public class HeroHeader extends Pane {
     }
 
     private void addGreeting(String userName) {
+        if (userName == null || userName.isBlank()) {
+            Label greeting = UiAssets.label("Halo,", 24, FontWeight.EXTRA_BOLD, TEXT);
+            greeting.setLayoutX(46);
+            greeting.setLayoutY(224);
+            greeting.setPrefSize(339, 33);
+            getChildren().add(greeting);
+
+            Label secondLine = UiAssets.label("mau masak apa hari ini?", 24, FontWeight.EXTRA_BOLD, TEXT);
+            secondLine.setLayoutX(46);
+            secondLine.setLayoutY(263);
+            secondLine.setPrefSize(340, 33);
+            getChildren().add(secondLine);
+            return;
+        }
+
         Text hello = new Text("Halo ");
         hello.setFont(UiAssets.font(24, FontWeight.EXTRA_BOLD));
         hello.setFill(TEXT);

@@ -47,7 +47,7 @@ public final class IngredientCard extends Pane {
         stockLabel.setLayoutX(122.04);
         stockLabel.setLayoutY(7.31);
         stockLabel.setPrefSize(36.567, 11);
-        Label stock = UiAssets.label(Integer.toString(item.stock()), 20.112, FontWeight.BOLD, Color.web("#111827"));
+        Label stock = UiAssets.label(item.stock(), 20.112, FontWeight.BOLD, Color.web("#111827"));
         stock.setAlignment(Pos.CENTER);
         stock.setLayoutX(122.04);
         stock.setLayoutY(17.37);

@@ -10,28 +10,13 @@ public record HomeData(
         List<RecipeItem> recipes) {
 
     public HomeData {
-        Objects.requireNonNull(userName, "userName");
+        userName = userName == null ? "" : userName;
         expiringIngredients = List.copyOf(expiringIngredients);
         recipes = List.copyOf(recipes);
     }
 
-    /** Initial content matching the current Figma frame; replace these lists with application data. */
-    public static HomeData sample() {
-        return new HomeData(
-                "Ikhsan",
-                List.of(
-                        new ExpiringIngredient("Sayur Bayam", 1),
-                        new ExpiringIngredient("Ayam", 3),
-                        new ExpiringIngredient("Singkong", 7),
-                        new ExpiringIngredient("Jamur", 10)),
-                List.of(
-                        new RecipeItem("Recepie Title", "Little description about this recepie"),
-                        new RecipeItem("Recepie Title", "Little description about this recepie"),
-                        new RecipeItem("Recepie Title", "Little description about this recepie"),
-                        new RecipeItem("Recepie Title", "Little description about this recepie"),
-                        new RecipeItem("Recepie Title", "Little description about this recepie"),
-                        new RecipeItem("Recepie Title", "Little description about this recepie"),
-                        new RecipeItem("Recepie Title", "Little description about this recepie"),
-                        new RecipeItem("Recepie Title", "Little description about this recepie")));
+    /** Empty application data; populate these lists from the application's data source. */
+    public static HomeData empty() {
+        return new HomeData("", List.of(), List.of());
     }
 }

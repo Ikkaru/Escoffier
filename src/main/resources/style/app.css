@@ -11,3 +11,16 @@
 .pemisah {
     -fx-background-color: #e0e0e0;
 }
+
+.ingredient-sheet-combo > .arrow-button,
+.ingredient-sheet-date-picker > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-opacity: 0;
+    -fx-padding: 0;
+}
+
+.ingredient-sheet-combo > .list-cell {
+    -fx-font-family: "Poppins";
+    -fx-font-size: 13px;
+    -fx-text-fill: #202020;
+}

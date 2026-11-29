@@ -1,6 +1,7 @@
 package com.kelompok1.escoffier.ui;
 
 import com.kelompok1.escoffier.ui.component.AddIngredientButton;
+import com.kelompok1.escoffier.ui.component.AddInventoryIngredientSheet;
 import com.kelompok1.escoffier.ui.component.BottomNavigationBar;
 import com.kelompok1.escoffier.ui.component.ExpiringIngredientsCard;
 import com.kelompok1.escoffier.ui.component.IngredientGrid;
@@ -14,28 +15,33 @@ import javafx.scene.paint.Color;
 import javafx.scene.control.Label;
 import javafx.scene.text.FontWeight;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.function.Consumer;
 
 /** Composition root for the Ingredient inventory screen. */
 public final class IngredientView extends Pane {
     private static final double INGREDIENT_LIST_TOP = 417;
-    private static final double LIST_BOTTOM_SPACE = 120;
+    private static final double LIST_BOTTOM_SPACE = 190;
     private final SearchBar searchBar;
     private final List<IngredientItem> ingredients;
     private final IngredientGrid ingredientGrid;
+    private final Consumer<IngredientItem> onIngredientAdded;
+    private Pane content;
+    private String currentQuery = "";
 
     public IngredientView(HomeData data, Consumer<String> onNavigate) {
-        this(data, IngredientItem.sample(), onNavigate, () -> { });
+        this(data, List.of(), onNavigate, item -> { });
     }
 
     public IngredientView(HomeData data, List<IngredientItem> ingredients,
-                          Consumer<String> onNavigate, Runnable onAddIngredient) {
-        this.ingredients = List.copyOf(ingredients);
+                          Consumer<String> onNavigate, Consumer<IngredientItem> onIngredientAdded) {
+        this.ingredients = new ArrayList<>(ingredients);
+        this.onIngredientAdded = onIngredientAdded;
         setPrefSize(HomeView.WIDTH, HomeView.HEIGHT);
         setMinSize(HomeView.WIDTH, HomeView.HEIGHT);
         setMaxSize(HomeView.WIDTH, HomeView.HEIGHT);
 
-        Pane content = new Pane();
+        content = new Pane();
         resizeContent(content, ingredientGridHeight());
 
         ImageView heroBackground = new ImageView(UiAssets.maskedColor(
@@ -65,12 +71,8 @@ public final class IngredientView extends Pane {
         content.getChildren().addAll(icon, title, searchBar, expiringCard, ingredientGrid);
 
         searchBar.getTextField().textProperty().addListener((observable, oldValue, newValue) -> {
-            String query = newValue == null ? "" : newValue.trim().toLowerCase();
-            ingredientGrid.setItems(this.ingredients.stream()
-                    .filter(item -> item.name().toLowerCase().contains(query)
-                            || item.category().toLowerCase().contains(query))
-                    .toList());
-            resizeContent(content, ingredientGrid.getPrefHeight());
+            currentQuery = newValue == null ? "" : newValue.trim().toLowerCase();
+            refreshIngredientList();
         });
 
         ScrollPane scroll = new ScrollPane(content);
@@ -83,7 +85,7 @@ public final class IngredientView extends Pane {
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.setStyle("-fx-background-color: white; -fx-background: white; -fx-padding: 0;");
 
-        AddIngredientButton addButton = new AddIngredientButton(onAddIngredient);
+        AddIngredientButton addButton = new AddIngredientButton(this::showAddIngredientDialog);
         addButton.setLayoutX(100);
         addButton.setLayoutY(695);
         BottomNavigationBar navigation = new BottomNavigationBar("Ingredient", onNavigate);
@@ -98,6 +100,26 @@ public final class IngredientView extends Pane {
 
     public IngredientGrid getIngredientGrid() {
         return ingredientGrid;
+    }
+
+    private void refreshIngredientList() {
+        ingredientGrid.setItems(ingredients.stream()
+                .filter(item -> item.name().toLowerCase().contains(currentQuery)
+                        || item.category().toLowerCase().contains(currentQuery))
+                .toList());
+        resizeContent(content, ingredientGrid.getPrefHeight());
+    }
+
+    private void showAddIngredientDialog() {
+        AddInventoryIngredientSheet[] sheetRef = new AddInventoryIngredientSheet[1];
+        Runnable close = () -> getChildren().remove(sheetRef[0]);
+        sheetRef[0] = new AddInventoryIngredientSheet(item -> {
+            ingredients.add(item);
+            onIngredientAdded.accept(item);
+            refreshIngredientList();
+            close.run();
+        }, close);
+        getChildren().add(sheetRef[0]);
     }
 
     private double ingredientGridHeight() {

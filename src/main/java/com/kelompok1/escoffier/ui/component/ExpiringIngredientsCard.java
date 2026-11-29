@@ -39,6 +39,11 @@ public class ExpiringIngredientsCard extends Pane {
         getChildren().add(whiteFrame);
 
         Pane listContent = new Pane();
+        if (ingredients.isEmpty()) {
+            EmptyState emptyState = new EmptyState(EmptyState.Type.EXPIRING);
+            emptyState.setLayoutX((313 - 252) / 2.0);
+            listContent.getChildren().add(emptyState);
+        }
         double listContentHeight = ingredients.isEmpty()
                 ? 81
                 : Math.max(81, 9 + (ingredients.size() - 1) * 23 + 18);

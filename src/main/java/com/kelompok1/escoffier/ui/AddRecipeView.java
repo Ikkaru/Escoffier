@@ -2,6 +2,8 @@ package com.kelompok1.escoffier.ui;
 
 import com.kelompok1.escoffier.ui.component.BottomNavigationBar;
 import com.kelompok1.escoffier.ui.data.RecipeItem;
+import com.kelompok1.escoffier.ui.data.RecipeIngredient;
+import com.kelompok1.escoffier.ui.data.RecipeProcedure;
 import javafx.geometry.Pos;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
@@ -26,12 +28,13 @@ import java.util.function.Consumer;
 /** Figma Add New Recipe screen, with editable fields and repeatable ingredient/procedure rows. */
 public final class AddRecipeView extends Pane {
     private final Pane content = new Pane();
-    private final TextField recipeName = field("Nasi Goreng Maknyus", 41, 248, 324, 38);
+    private final TextField recipeName = field("Recipe name", 41, 248, 324, 38);
     private final TextArea description = new TextArea();
     private final Pane ingredientRows = new Pane();
     private final Pane procedureRows = new Pane();
     private final List<TextField[]> ingredients = new ArrayList<>();
     private final List<TextArea> procedures = new ArrayList<>();
+    private final List<TextField> procedureTitles = new ArrayList<>();
     private Pane ingredientAction;
     private Pane procedureAction;
     private Label procedureHeading;
@@ -101,15 +104,11 @@ public final class AddRecipeView extends Pane {
 
         Label ingredientHeading = sectionLabel("Ingredient", 41, 530);
         content.getChildren().addAll(ingredientHeading, ingredientRows);
-        String[][] sample = {{"Madu", "100", "ml"}, {"Bawan", "1", "Sium"}, {"Gula", "10", "mg"},
-                {"Garam", "100", "mg"}, {"Daging Babi", "100", "g"}};
-        for (String[] row : sample) addIngredient(row[0], row[1], row[2]);
         ingredientAction = addPlusAction(content, "Add new Ingredient", 104, 706, 193, 34,
                 this::showIngredientDialog);
 
         procedureHeading = sectionLabel("Procedure", 41, 763);
         content.getChildren().addAll(procedureHeading, procedureRows);
-        addProcedure("Preparation", "Cuci Daging\nPotong Bawang");
         procedureAction = addPlusAction(content, "Add new Procedure", 104, 897, 193, 34,
                 this::showProcedureDialog);
 
@@ -367,25 +366,28 @@ public final class AddRecipeView extends Pane {
         step.setWrapText(true);
         step.setStyle("-fx-background-color: transparent; -fx-background-insets: 0; -fx-border-color: transparent; -fx-padding: 0;");
         procedureRows.getChildren().addAll(number, heading, step);
+        procedureTitles.add(heading);
         procedures.add(step);
         updateSectionPositions();
     }
 
     private void updateSectionPositions() {
-        double ingredientShift = Math.max(0, ingredients.size() - 5) * 23;
-        if (ingredientAction != null) ingredientAction.setLayoutY(706 + ingredientShift);
+        double ingredientActionY = 591 + ingredients.size() * 23;
+        if (ingredientAction != null) ingredientAction.setLayoutY(ingredientActionY);
         if (procedureHeading == null) return;
-        double procedureTop = 763 + ingredientShift;
+        double procedureTop = ingredientActionY + 57;
         procedureHeading.setLayoutY(procedureTop);
         procedureRows.setLayoutY(procedureTop);
         if (procedureAction == null) return;
-        double procedureBottom = procedureTop + 134 + Math.max(0, procedures.size() - 1) * 105;
+        double procedureBottom = procedureTop + (procedures.isEmpty()
+                ? 33 : 134 + (procedures.size() - 1) * 105);
         procedureAction.setLayoutY(procedureBottom);
         double descriptionTop = procedureBottom + 68;
         descriptionHeading.setLayoutY(descriptionTop);
         description.setLayoutY(descriptionTop + 30);
-        submitAction.setLayoutY(descriptionTop + 184);
-        content.setPrefHeight(Math.max(1260, descriptionTop + 250));
+        double submitY = descriptionTop + 184;
+        submitAction.setLayoutY(submitY);
+        content.setPrefHeight(Math.max(HomeView.HEIGHT, submitY + 79));
         content.setMinHeight(content.getPrefHeight());
     }
 
@@ -403,8 +405,24 @@ public final class AddRecipeView extends Pane {
     }
 
     private void save() {
-        String name = recipeName.getText().isBlank() ? "Recipe Title" : recipeName.getText().trim();
-        String detail = description.getText().isBlank() ? "Little description about this recipe" : description.getText().trim();
-        onSave.accept(new RecipeItem(name, detail, imagePath, "Dapat dibuat"));
+        if (recipeName.getText().isBlank()) {
+            recipeName.requestFocus();
+            return;
+        }
+        List<RecipeIngredient> recipeIngredients = new ArrayList<>();
+        for (TextField[] ingredient : ingredients) {
+            if (!ingredient[0].getText().isBlank()) {
+                recipeIngredients.add(new RecipeIngredient(ingredient[0].getText().trim(),
+                        ingredient[1].getText().trim(), ingredient[2].getText().trim()));
+            }
+        }
+        List<RecipeProcedure> recipeProcedures = new ArrayList<>();
+        for (int index = 0; index < procedures.size(); index++) {
+            String title = procedureTitles.get(index).getText().trim();
+            String steps = procedures.get(index).getText().trim();
+            if (!title.isBlank() || !steps.isBlank()) recipeProcedures.add(new RecipeProcedure(title, steps));
+        }
+        onSave.accept(new RecipeItem(recipeName.getText().trim(), description.getText().trim(), imagePath,
+                "", "", recipeIngredients, recipeProcedures));
     }
 }

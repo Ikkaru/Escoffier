@@ -30,9 +30,15 @@ public class RecipeGrid extends Pane {
         int rowCount = (recipes.size() + 1) / 2;
         double lastRowOffset = rowCount == 0 ? 0 : rowOffset(rowCount - 1);
         contentHeight = rowCount == 0
-                ? 0
+                ? 86
                 : Math.max(1069.014, lastRowOffset + RecipeCard.HEIGHT + EMPTY_SPACE_AFTER_LAST_ROW);
         setPrefHeight(contentHeight);
+
+        if (recipes.isEmpty()) {
+            EmptyState emptyState = new EmptyState(EmptyState.Type.RECIPE);
+            emptyState.setLayoutX((343.435 - 252) / 2.0);
+            getChildren().add(emptyState);
+        }
 
         for (int index = 0; index < recipes.size(); index++) {
             int row = index / 2;

@@ -16,9 +16,15 @@ public final class IngredientGrid extends Pane {
     public void setItems(List<IngredientItem> items) {
         getChildren().clear();
         int rowCount = (items.size() + 1) / 2;
-        double contentHeight = rowCount == 0 ? 0
+        double contentHeight = rowCount == 0 ? 86
                 : IngredientCard.HEIGHT + (rowCount - 1) * (IngredientCard.HEIGHT + ROW_GAP);
         setPrefSize(342.356, contentHeight);
+        if (items.isEmpty()) {
+            EmptyState emptyState = new EmptyState(EmptyState.Type.INGREDIENT);
+            emptyState.setLayoutX((342.356 - 252) / 2.0);
+            getChildren().add(emptyState);
+            return;
+        }
         for (int index = 0; index < items.size(); index++) {
             IngredientCard card = new IngredientCard(items.get(index));
             card.setLayoutX(index % 2 == 0 ? 0 : IngredientCard.WIDTH + COLUMN_GAP);

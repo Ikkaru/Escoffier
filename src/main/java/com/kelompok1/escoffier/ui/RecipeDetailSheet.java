@@ -1,6 +1,7 @@
 package com.kelompok1.escoffier.ui;
 
 import com.kelompok1.escoffier.ui.data.RecipeItem;
+import com.kelompok1.escoffier.ui.data.RecipeIngredient;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -41,7 +42,7 @@ final class RecipeDetailSheet extends Pane {
         sheetBody.setLayoutY(48);
         installDismissDrag(sheet, onDismiss);
         Pane content = new Pane();
-        content.setPrefSize(402, 764);
+        content.setPrefSize(402, detailContentHeight(recipe));
         Rectangle photo = new Rectangle(348, 228, Color.web("#D9D9D9"));
         photo.setLayoutX(27);
         photo.setLayoutY(8);
@@ -59,13 +60,12 @@ final class RecipeDetailSheet extends Pane {
             content.getChildren().add(image);
         }
 
-        String titleText = recipe.title().equals("Recepie Title") ? "Recipe Title" : recipe.title();
-        Label title = UiAssets.label(titleText, 24, FontWeight.EXTRA_BOLD, Color.BLACK);
+        Label title = UiAssets.label(recipe.title(), 24, FontWeight.EXTRA_BOLD, Color.BLACK);
         title.setLayoutX(43);
         title.setLayoutY(260);
         title.setPrefWidth(225);
         content.getChildren().add(title);
-        Label category = UiAssets.label("Category", 16, FontWeight.MEDIUM, Color.BLACK);
+        Label category = UiAssets.label(recipe.category(), 16, FontWeight.MEDIUM, Color.BLACK);
         category.setLayoutX(43);
         category.setLayoutY(296);
         content.getChildren().add(category);
@@ -91,11 +91,7 @@ final class RecipeDetailSheet extends Pane {
         Label descriptionHeading = UiAssets.label("Description", 14, FontWeight.NORMAL, Color.BLACK);
         descriptionHeading.setLayoutX(43);
         descriptionHeading.setLayoutY(338);
-        String defaultCardDescription = "Little description about this recepie";
-        String detailText = recipe.description().isBlank() || recipe.description().equals(defaultCardDescription)
-                ? "Detail Description about the recipe, maximum 200 words, so make sure to add detail description about this food and make sure dont exceeded the word limit"
-                : recipe.description();
-        Label description = UiAssets.label(detailText, 14, FontWeight.LIGHT, Color.BLACK);
+        Label description = UiAssets.label(recipe.description(), 14, FontWeight.LIGHT, Color.BLACK);
         description.setWrapText(true);
         description.setLayoutX(43);
         description.setLayoutY(363);
@@ -106,15 +102,13 @@ final class RecipeDetailSheet extends Pane {
         ingredientHeading.setLayoutX(43);
         ingredientHeading.setLayoutY(463);
         content.getChildren().addAll(descriptionHeading, description, ingredientHeading);
-        String[][] ingredients = {{"Gula", "100 mg"}, {"Garam", "200 mg"}, {"Cengkeh", "2 Sium"},
-                {"Daging Ayam", "1 pcs"}, {"Bawang", "2 Sium"}, {"Pewarna Makanan", "10 ml"},
-                {"Gula", "100 mg"}, {"Garam", "200 mg"}, {"Cengkeh", "2 Sium"},
-                {"Daging Ayam", "1 pcs"}, {"Bawang", "2 Sium"}, {"Pewarna Makanan", "10 ml"}};
-        for (int index = 0; index < ingredients.length; index++) {
-            Label name = UiAssets.label("•  " + ingredients[index][0], 14, FontWeight.LIGHT, Color.BLACK);
+        for (int index = 0; index < recipe.ingredients().size(); index++) {
+            RecipeIngredient ingredient = recipe.ingredients().get(index);
+            Label name = UiAssets.label("\u2022  " + ingredient.name(), 14, FontWeight.LIGHT, Color.BLACK);
             name.setLayoutX(43);
             name.setLayoutY(488 + index * 22);
-            Label amount = UiAssets.label(ingredients[index][1], 14, FontWeight.LIGHT, Color.BLACK);
+            Label amount = UiAssets.label((ingredient.amount() + " " + ingredient.unit()).trim(),
+                    14, FontWeight.LIGHT, Color.BLACK);
             amount.setLayoutX(192);
             amount.setLayoutY(488 + index * 22);
             amount.setPrefWidth(60);
@@ -147,6 +141,10 @@ final class RecipeDetailSheet extends Pane {
         getChildren().addAll(outsideArea, sheet, cook, cookLabel);
         cook.setOnMouseClicked(event -> onDismiss.run());
         cookLabel.setStyle("-fx-cursor: hand;");
+    }
+
+    private double detailContentHeight(RecipeItem recipe) {
+        return Math.max(500, 500 + recipe.ingredients().size() * 22);
     }
 
     private void installDismissDrag(Pane sheet, Runnable onDismiss) {

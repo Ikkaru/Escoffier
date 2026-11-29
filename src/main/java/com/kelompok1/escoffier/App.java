@@ -12,7 +12,9 @@ import javafx.stage.Stage;
 public class App extends Application {
     @Override
     public void start(Stage stage) {
-        Scene scene = new Scene(new AppShell(HomeData.sample()), HomeView.WIDTH, HomeView.HEIGHT, Color.WHITE);
+
+
+        Scene scene = new Scene(new AppShell(HomeData.empty()), HomeView.WIDTH, HomeView.HEIGHT, Color.WHITE);
         var stylesheet = App.class.getResource("/style/app.css");
         if (stylesheet != null) {
             scene.getStylesheets().add(stylesheet.toExternalForm());
