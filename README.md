@@ -50,11 +50,7 @@ mvn clean package -DskipTests
 
 ## Design System
 
-<div align="center">
-	<iframe style="border: 1px solid rgba(0, 0, 0, 0.1);" width="800" height="450" src="https://embed.figma.com/design/32KdPBfXsQ4D7Kw1WK6zBj/Escoffier?node-id=24-2&embed-host=share" allowfullscreen></iframe>
-</div>
-
-[Open the design system in Figma](https://www.figma.com/design/32KdPBfXsQ4D7Kw1WK6zBj/Escoffier?node-id=24-2)
+View the [Escoffier design system in Figma](https://www.figma.com/design/32KdPBfXsQ4D7Kw1WK6zBj/Escoffier?node-id=24-2).
 
 ## Application Screenshots
 
