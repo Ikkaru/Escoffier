@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 96" role="img" aria-labelledby="title">
+  <title id="title">Contributors and student IDs</title>
+  <g fill="#333" font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <text x="150" y="34" font-size="22" font-weight="700">Rona Humaira</text>
+    <text x="150" y="68" font-size="18">L0125030</text>
+    <text x="450" y="34" font-size="22" font-weight="700">M.Affan Rifiqi Hanifa</text>
+    <text x="450" y="68" font-size="18">L0125086</text>
+    <text x="750" y="34" font-size="22" font-weight="700">Ikhsan Raditya P.</text>
+    <text x="750" y="68" font-size="18">L0125086</text>
+  </g>
+</svg>

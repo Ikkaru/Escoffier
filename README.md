@@ -72,11 +72,7 @@ mvn clean package -DskipTests
 
 ## Contributors
 
-<div align="center">
-	<span style="display: inline-block; width: 220px; text-align: center;"><strong>Rona Humaira</strong><br>L0125030</span>
-	<span style="display: inline-block; width: 220px; text-align: center;"><strong>M.Affan Rifiqi Hanifa</strong><br>L0125086</span>
-	<span style="display: inline-block; width: 220px; text-align: center;"><strong>Ikhsan Raditya P.</strong><br>L0125086</span>
-</div>
+![Contributors: Rona Humaira (L0125030), M.Affan Rifiqi Hanifa (L0125086), and Ikhsan Raditya P. (L0125086)](docs/img/contributors.svg)
 
 ## License
 
