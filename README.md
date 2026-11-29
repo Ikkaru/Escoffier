@@ -48,6 +48,14 @@ From the project directory, create the executable JAR with:
 mvn clean package -DskipTests
 ```
 
+## Design System
+
+<div align="center">
+	<iframe style="border: 1px solid rgba(0, 0, 0, 0.1);" width="800" height="450" src="https://embed.figma.com/design/32KdPBfXsQ4D7Kw1WK6zBj/Escoffier?node-id=24-2&embed-host=share" allowfullscreen></iframe>
+</div>
+
+[Open the design system in Figma](https://www.figma.com/design/32KdPBfXsQ4D7Kw1WK6zBj/Escoffier?node-id=24-2)
+
 ## Application Screenshots
 
 | Home | Recipe Collection |
@@ -61,5 +69,17 @@ mvn clean package -DskipTests
 | Cooking Steps |
 | --- |
 | <img src="docs/img/Screenshot%202026-11-29%20192635.png" alt="Cooking steps screen" width="220"> |
+
+## Contributors
+
+<div align="center">
+	<span style="display: inline-block; width: 220px; text-align: center;"><strong>Rona Humaira</strong><br>L0125030</span>
+	<span style="display: inline-block; width: 220px; text-align: center;"><strong>M.Affan Rifiqi Hanifa</strong><br>L0125086</span>
+	<span style="display: inline-block; width: 220px; text-align: center;"><strong>Ikhsan Raditya P.</strong><br>L0125086</span>
+</div>
+
+## License
+
+This project is licensed under the GNU General Public License v3.0 only. See [LICENSE](LICENSE) for the full license text.
 
 
