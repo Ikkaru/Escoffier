@@ -32,7 +32,6 @@ import java.util.function.BiConsumer;
 
 /** Grocery screen rendered from the application's shopping-list and inventory managers. */
 public final class GroceryView extends Pane {
-    private final PengelolaPersediaan inventory;
     private final DaftarBelanja shoppingList;
     private final Pane content = new Pane();
     private final Pane rows = new Pane();
@@ -40,7 +39,6 @@ public final class GroceryView extends Pane {
     public GroceryView(PengelolaPersediaan inventory, DaftarBelanja shoppingList,
                        Consumer<String> onNavigate, BiConsumer<Bahan, Integer> onAdd,
                        Consumer<Bahan> onRemove, BiConsumer<Bahan, Integer> onBought) {
-        this.inventory = inventory;
         this.shoppingList = shoppingList;
         setPrefSize(HomeView.WIDTH, HomeView.HEIGHT);
 
