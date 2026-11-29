@@ -63,7 +63,7 @@ public class AppShell extends StackPane {
                     inventory,
                     this::show, this::addIngredient, this::editIngredient, this::deleteIngredient));
             case "Grocery" -> getChildren().setAll(new GroceryView(inventory, shoppingList,
-                    this::show, this::addToGroceryList, this::removeFromGroceryList));
+                    this::show, this::addToGroceryList, this::removeFromGroceryList, this::markGroceryBought));
             default -> { }
         }
     }
@@ -246,8 +246,8 @@ public class AppShell extends StackPane {
                 "", recipe.getKategori(), ingredients, procedures);
     }
 
-    private void addToGroceryList(Bahan bahan) {
-        shoppingList.tambahBahan(bahan);
+    private void addToGroceryList(Bahan bahan, int jumlah) {
+        shoppingList.tambahBahan(bahan, jumlah);
         try {
             fileManager.simpanData(inventory, recipeBook, shoppingList);
         } catch (IOException e) {
@@ -256,12 +256,26 @@ public class AppShell extends StackPane {
         }
     }
 
+    private void markGroceryBought(Bahan bahan, int jumlah) {
+        int stokSebelumnya = bahan.getJumlahStok();
+        int jumlahSebelumnya = shoppingList.getJumlahBelanja(bahan);
+        shoppingList.tandaiDibeli(bahan, jumlah);
+        try {
+            fileManager.simpanData(inventory, recipeBook, shoppingList);
+        } catch (IOException e) {
+            bahan.setJumlahStok(stokSebelumnya);
+            shoppingList.tambahBahan(bahan, jumlahSebelumnya);
+            throw new IllegalStateException("Gagal menyimpan stok bahan.", e);
+        }
+    }
+
     private void removeFromGroceryList(Bahan bahan) {
+        int jumlahSebelumnya = shoppingList.getJumlahBelanja(bahan);
         shoppingList.hapusBahan(bahan);
         try {
             fileManager.simpanData(inventory, recipeBook, shoppingList);
         } catch (IOException e) {
-            shoppingList.tambahBahan(bahan);
+            shoppingList.tambahBahan(bahan, jumlahSebelumnya);
             throw new IllegalStateException("Gagal menyimpan perubahan daftar belanja.", e);
         }
     }

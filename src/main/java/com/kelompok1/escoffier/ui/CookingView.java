@@ -27,6 +27,7 @@ public final class CookingView extends Pane {
     private static final Color INACTIVE_TEXT = Color.web("#969696");
     private static final double ROW_HEIGHT = 148;
     private static final double LIST_TOP = 270;
+    private static final double STEPS_OFFSET_X = -16;
 
     private final RecipeItem recipe;
     private final Runnable onBack;
@@ -166,11 +167,11 @@ public final class CookingView extends Pane {
             double rowY = rowHeights.stream().mapToDouble(Double::doubleValue).sum();
             stepOffsets.add(rowY);
             Text title = text(procedure.title().isBlank() ? "Step " + (index + 1) : procedure.title(),
-                    24, FontWeight.EXTRA_BOLD, Color.BLACK, 149, rowY + 24, 230);
+                    24, FontWeight.EXTRA_BOLD, Color.BLACK, 149 + STEPS_OFFSET_X, rowY + 24, 230);
             double titleHeight = Math.max(29, title.getLayoutBounds().getHeight());
             double instructionY = rowY + 24 + titleHeight + 10;
             Text instruction = text(procedure.steps(), 13, FontWeight.NORMAL,
-                    Color.BLACK, 149, instructionY, 230);
+                    Color.BLACK, 149 + STEPS_OFFSET_X, instructionY, 230);
             double instructionHeight = Math.max(18, instruction.getLayoutBounds().getHeight());
             double rowHeight = Math.max(ROW_HEIGHT, instructionY - rowY + instructionHeight + 18);
             rowHeights.add(rowHeight);
@@ -184,15 +185,15 @@ public final class CookingView extends Pane {
                 double connectorHeight = Math.max(1, rowHeights.get(index - 1) - 56);
                 ImageView connector = UiAssets.imageView("/images/fx/cooking_step_connector.png",
                         3, connectorHeight);
-                connector.setLayoutX(92);
+                connector.setLayoutX(92 + STEPS_OFFSET_X);
                 connector.setLayoutY(rowY - rowHeights.get(index - 1) + 63);
                 stepsContent.getChildren().add(connector);
             }
             ImageView marker = UiAssets.imageView("/images/fx/cooking_step_inactive.png", 51, 51);
-            marker.setLayoutX(68);
+            marker.setLayoutX(68 + STEPS_OFFSET_X);
             marker.setLayoutY(rowY + 12);
             Text number = text(Integer.toString(index + 1), 24, FontWeight.EXTRA_BOLD,
-                    Color.BLACK, 68, rowY + 21, 51);
+                    Color.BLACK, 68 + STEPS_OFFSET_X, rowY + 21, 51);
             number.setTextAlignment(TextAlignment.CENTER);
             titles.get(index).setLayoutY(rowY + 24);
             instructions.get(index).setLayoutY(rowY + 24

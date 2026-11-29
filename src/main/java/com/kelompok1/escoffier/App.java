@@ -7,6 +7,7 @@ import com.kelompok1.escoffier.ui.data.HomeData;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import java.io.IOException;
@@ -46,6 +47,10 @@ public class App extends Application {
         }
 
         stage.setTitle("Escoffier");
+        var appIcon = App.class.getResource("/images/logo_escoffier.png");
+        if (appIcon != null) {
+            stage.getIcons().add(new Image(appIcon.toExternalForm()));
+        }
         stage.setResizable(false);
         stage.setScene(scene);
         stage.sizeToScene();
